@@ -10,7 +10,17 @@ class BrowserPanel(wx.Panel):
         self.__init_UI()
 
     def __init_UI(self):
-        self.webview: wx.html2.WebView = wx.html2.WebView.New(self, url='http://codingsimplifylife.blogspot.tw/')
+        startup_url = 'http://codingsimplifylife.blogspot.tw/'
+
+        backend = wx.html2.WebViewBackendDefault
+        if hasattr(wx.html2, 'WebViewBackendEdge') and wx.html2.WebView.IsBackendAvailable(wx.html2.WebViewBackendEdge):
+            backend = wx.html2.WebViewBackendEdge
+
+        webview = wx.html2.WebView.New(self, backend=backend, url=startup_url)
+        if webview is None and backend != wx.html2.WebViewBackendDefault:
+            webview = wx.html2.WebView.New(self, backend=wx.html2.WebViewBackendDefault, url=startup_url)
+
+        self.webview: wx.html2.WebView = webview
         self.sizer = MyBoxSizer(self, orient=wx.VERTICAL, addmany_list=[
             (self.webview, wx.SizerFlags(1).Expand())
         ])
